@@ -2,43 +2,108 @@
 import { t, type Lang } from '../i18n';
 interface Props { lang: Lang }
 const d = t(Astro.props.lang);
-const tones = ['var(--blue)', 'var(--coral)', 'var(--pink)'];
+const W = d.work;
+const tones = ['blue', 'pink', 'lime', 'ink', 'coral', 'blue', 'pink', 'lime'];
 ---
-<section id="work" class="container section work">
-  <p class="eyebrow">{d.work.eyebrow}</p>
-  <h2 class="h2">{d.work.title}</h2>
-  <div class="grid">
-    {d.work.items.map((w, i) => (
-      <article class="project">
-        <!-- Replace with <img src="/work/....png" alt="..."> or a short <video> -->
-        <div class="preview" style={`background: ${tones[i % 3]}`}>
-          <span class="mono placeholder">{d.work.previewLabel}</span>
+<section id="work" class="work">
+  <div class="container head">
+    <div>
+      <p class="eyebrow">{W.eyebrow}</p>
+      <h2 class="h2">{W.title}</h2>
+      <p class="intro muted">{W.intro}</p>
+    </div>
+    <div class="nav">
+      <button type="button" class="arrow prev" aria-label={W.prev} disabled>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      </button>
+      <button type="button" class="arrow next" aria-label={W.next}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="track" role="region" aria-label={W.region} tabindex="0">
+    {W.items.map((p, i) => (
+      <article class:list={['card', tones[i % tones.length]]}>
+        <div class="top">
+          <span class="mono cat">{p.cat}</span>
+          <span class="num">{String(i + 1).padStart(2, '0')}</span>
         </div>
-        <div class="meta">
-          <span class="pill mono">{w.kind}</span>
-          <span class="pill mono ghost">{w.tag}</span>
-        </div>
-        <h3>{w.t}</h3>
-        <p class="muted">{w.d}</p>
-        <a href={w.href} class="more">{d.work.link}
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
+        <h3>{p.t}</h3>
+        <p>{p.d}</p>
+        <ul class="tech" aria-label="Tech">
+          {p.tech.map((x) => <li class="mono">{x}</li>)}
+        </ul>
+        <a class="more" href={p.href} target="_blank" rel="noopener">{W.link} ↗</a>
       </article>
     ))}
   </div>
 </section>
 
+<script>
+  document.querySelectorAll<HTMLElement>('#work').forEach((root) => {
+    const track = root.querySelector('.track') as HTMLElement;
+    const prev = root.querySelector('.prev') as HTMLButtonElement;
+    const next = root.querySelector('.next') as HTMLButtonElement;
+    const step = () => {
+      const card = track.querySelector('.card') as HTMLElement | null;
+      return card ? card.offsetWidth + 20 : track.clientWidth * 0.8;
+    };
+    const update = () => {
+      prev.disabled = track.scrollLeft < 8;
+      next.disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 8;
+    };
+    prev.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
+    next.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); next.click(); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); prev.click(); }
+    });
+    track.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  });
+</script>
+
 <style>
-  .work { padding-top: 0; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px; }
-  .project { display: flex; flex-direction: column; gap: 12px; }
-  .preview { aspect-ratio: 16 / 10; border-radius: var(--radius); display: grid; place-items: center; transition: transform .25s ease; }
-  .project:hover .preview { transform: rotate(-1.5deg) scale(1.02); }
-  .placeholder { font-size: 13px; background: rgba(255,255,255,.88); color: var(--ink); padding: 6px 12px; border-radius: 999px; }
-  .meta { display: flex; gap: 8px; margin-top: 8px; }
-  .pill { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; background: var(--ink); color: var(--lime); padding: 5px 12px; border-radius: 999px; }
-  .ghost { background: #fff; color: var(--ink); }
-  h3 { margin: 4px 0 0; font-size: 28px; font-weight: 800; letter-spacing: -0.03em; }
-  p { margin: 0; }
-  .more { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; text-decoration: none; align-self: flex-start; padding: 8px 0; background-image: linear-gradient(var(--lime), var(--lime)); background-size: 100% 35%; background-position: 0 80%; background-repeat: no-repeat; }
+  .work { padding-bottom: var(--section); }
+  .head { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; margin-bottom: 36px; }
+  .head .h2 { margin: 0; }
+  .intro { margin: 14px 0 0; font-size: 18px; max-width: 620px; }
+  .nav { display: flex; gap: 10px; }
+  .arrow { width: 52px; height: 52px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; background: var(--ink); color: var(--lime); transition: transform .15s ease, opacity .15s ease; }
+  .arrow:hover:not(:disabled) { transform: translateY(-2px); }
+  .arrow:disabled { opacity: .25; cursor: default; }
+
+  .track {
+    --edge: max(var(--pad), calc((100vw - var(--max)) / 2 + var(--pad)));
+    display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+    padding: 8px var(--edge) 28px; scroll-padding-inline: var(--edge);
+    scrollbar-width: thin; scrollbar-color: var(--ink) transparent;
+  }
+  .track:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
+  .card {
+    flex: 0 0 clamp(280px, 31vw, 380px); min-height: 400px; scroll-snap-align: start;
+    padding: 30px; border-radius: var(--radius); display: flex; flex-direction: column; gap: 12px;
+    transition: transform .2s ease;
+  }
+  .card:hover { transform: translateY(-6px) rotate(-1deg); }
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: auto; }
+  .cat { white-space: nowrap; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; background: rgba(255,255,255,.9); color: var(--ink); padding: 6px 12px; border-radius: 999px; }
+  .num { font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: -0.04em; opacity: .9; }
+  h3 { margin: 28px 0 0; font-size: clamp(24px, 2.3vw, 29px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+  p { margin: 0; font-size: 16px; line-height: 1.5; }
+  .tech { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .tech li { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1.5px solid currentColor; opacity: .85; }
+  .more { margin-top: 10px; align-self: flex-start; font-weight: 800; text-decoration: none; background: var(--ink); color: var(--lime); padding: 11px 18px; border-radius: 999px; }
+  .more:hover { color: #fff; }
+  .coral { background: var(--coral); color: var(--ink); }
+  .blue { background: var(--blue); color: #fff; }
+  .pink { background: var(--pink); color: var(--ink); }
+  .lime { background: var(--lime); color: var(--ink); }
+  .ink { background: var(--ink); color: var(--bg); }
+  .ink .more { background: var(--lime); color: var(--ink); }
+  .ink .num { color: var(--lime); }
+
+  @media (prefers-reduced-motion: reduce) { .track { scroll-behavior: auto; } }
 </style>
