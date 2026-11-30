@@ -1,7 +1,8 @@
 ---
-import { t, type Lang } from '../i18n';
+import { t, prefix, type Lang } from '../i18n';
 interface Props { lang: Lang }
-const d = t(Astro.props.lang);
+const { lang } = Astro.props;
+const d = t(lang);
 const W = d.work;
 const tones = ['blue', 'pink', 'lime', 'ink', 'coral', 'blue', 'pink', 'lime'];
 ---
@@ -31,10 +32,7 @@ const tones = ['blue', 'pink', 'lime', 'ink', 'coral', 'blue', 'pink', 'lime'];
         </div>
         <h3>{p.t}</h3>
         <p>{p.d}</p>
-        <ul class="tech" aria-label="Tech">
-          {p.tech.map((x) => <li class="mono">{x}</li>)}
-        </ul>
-        <a class="more" href={p.href} target="_blank" rel="noopener">{W.link} ↗</a>
+        <a class="more" href={`${prefix(lang)}/consultation`}>{W.link} →</a>
       </article>
     ))}
   </div>
@@ -83,7 +81,7 @@ const tones = ['blue', 'pink', 'lime', 'ink', 'coral', 'blue', 'pink', 'lime'];
   }
   .track:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
   .card {
-    flex: 0 0 clamp(280px, 31vw, 380px); min-height: 400px; scroll-snap-align: start;
+    flex: 0 0 clamp(270px, 29vw, 350px); min-height: 330px; scroll-snap-align: start;
     padding: 30px; border-radius: var(--radius); display: flex; flex-direction: column; gap: 12px;
     transition: transform .2s ease;
   }
@@ -92,9 +90,7 @@ const tones = ['blue', 'pink', 'lime', 'ink', 'coral', 'blue', 'pink', 'lime'];
   .cat { white-space: nowrap; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; background: rgba(255,255,255,.9); color: var(--ink); padding: 6px 12px; border-radius: 999px; }
   .num { font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: -0.04em; opacity: .9; }
   h3 { margin: 28px 0 0; font-size: clamp(24px, 2.3vw, 29px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
-  p { margin: 0; font-size: 16px; line-height: 1.5; }
-  .tech { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-  .tech li { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1.5px solid currentColor; opacity: .85; }
+  p { margin: 0; font-size: 17px; line-height: 1.5; }
   .more { margin-top: 10px; align-self: flex-start; font-weight: 800; text-decoration: none; background: var(--ink); color: var(--lime); padding: 11px 18px; border-radius: 999px; }
   .more:hover { color: #fff; }
   .coral { background: var(--coral); color: var(--ink); }
