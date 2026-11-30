@@ -10,7 +10,7 @@ export const site = {
     instagram: 'https://www.instagram.com/YOUR-HANDLE',
   },
   // Who gets an email for every form submission (first = main address, others in CC)
-  notifyEmails: ['founder.one@example.com', 'founder.two@example.com'],
+  notifyEmails: ['talktoether@gmail.com', 'axitpatel1705@gmail.com'],
   // Supabase (form storage) — Project Settings → API.
   // The publishable/anon key is meant to be public: the database only lets it INSERT form rows.
   supabaseUrl: 'https://zmwicvbharsvkqdmdzex.supabase.co',
