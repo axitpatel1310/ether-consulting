@@ -1,0 +1,21 @@
+# Dependencies and build output
+node_modules/
+dist/
+.astro/
+
+# Secrets — never commit (website/.env.example currently holds real keys)
+.env
+.env.*
+*.local
+
+# Old files waiting to be deleted
+_to_delete/
+
+# Generated lead reports and prep plans — contain client data
+n8n/leads/*
+!n8n/leads/.gitkeep
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db
+.vscode/

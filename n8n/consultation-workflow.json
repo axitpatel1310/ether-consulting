@@ -1,0 +1,467 @@
+{
+  "name": "Supabase requests → prep plans",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "0272ba7f-7f09-4e88-addc-454ec4def4d8",
+      "name": "Run now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 2
+            }
+          ]
+        }
+      },
+      "id": "fa28b366-c0c7-4cea-8be0-a5d4bdc4a7af",
+      "name": "Every 2 hours (optional)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        480
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// ── Settings ── fill these in once (Supabase → Project Settings → API).\n// SECRET_KEY: the \"secret\" key (sb_secret_…) or the legacy \"service_role\" key.\n// Never put this key in the website — it can read and change all rows.\nconst SUPABASE_URL = 'https://YOUR-PROJECT.supabase.co';\nconst SECRET_KEY = 'PASTE-YOUR-SECRET-OR-SERVICE-ROLE-KEY';\nconst BATCH_SIZE = 20; // max leads per run\n\nconst base = SUPABASE_URL.replace(/\\/$/, '');\nif (SECRET_KEY.startsWith('PASTE') || base.includes('YOUR-PROJECT')) {\n  throw new Error('Fill in SUPABASE_URL and SECRET_KEY in the \"Settings\" step first.');\n}\n// Legacy keys are JWTs (\"eyJ…\") and also go in the Authorization header; new sb_secret_ keys only in apikey.\nconst headers = { apikey: SECRET_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' };\nif (SECRET_KEY.startsWith('eyJ')) headers.Authorization = `Bearer ${SECRET_KEY}`;\n\nreturn [{\n  json: {\n    tableUrl: `${base}/rest/v1/consultation_requests`,\n    headers,\n    batchSize: BATCH_SIZE,\n  },\n}];\n"
+      },
+      "id": "b71635b8-2591-42cc-90b8-8aed8d92b0f0",
+      "name": "Settings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.tableUrl }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "status",
+              "value": "eq.new"
+            },
+            {
+              "name": "order",
+              "value": "created_at.asc"
+            },
+            {
+              "name": "limit",
+              "value": "={{ $json.batchSize }}"
+            },
+            {
+              "name": "select",
+              "value": "*"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "={{ JSON.stringify($json.headers) }}",
+        "options": {}
+      },
+      "id": "68f36082-c0b7-4b52-93a2-37749f4648da",
+      "name": "Fetch new requests",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turn the database rows into one item per lead, and double-check them.\nconst REQUIRED = ['name', 'email', 'company', 'industry', 'country', 'size', 'business', 'pain', 'wantType', 'budget', 'timeline'];\n\nconst rows = $input.all().map((i) => i.json).filter((r) => r && r.id); // ignore the empty item n8n gives for \"no rows\"\n\nreturn rows.map((r) => {\n  const slug = String(r.company || 'lead').toLowerCase().normalize('NFKD').replace(/[^\\w]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'lead';\n  const lead = {\n    dbId: r.id,                                                   // used to mark the row afterwards\n    id: `${String(r.created_at).slice(0, 10)}_${slug}_${r.id.slice(0, 4)}`, // used as the plan's filename\n    receivedAt: r.created_at,\n    name: r.name, email: r.email, company: r.company, role: r.role, website: r.website,\n    industry: r.industry, country: r.country, size: r.size,\n    business: r.business, tools: r.tools, pain: r.pain,\n    wantType: r.want_type, want: r.want, goal: r.goal,\n    budget: r.budget, timeline: r.timeline,\n    language: r.language || r.site_language || 'en',\n  };\n  for (const k of Object.keys(lead)) if (lead[k] == null) lead[k] = '';\n  const errors = REQUIRED.filter((k) => !lead[k]).map((k) => `missing:${k}`);\n  return { json: { valid: errors.length === 0, errors, lead } };\n});\n"
+      },
+      "id": "22860290-dd32-4a8c-b373-eabe41ecb599",
+      "name": "Prepare leads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "d94fcf19-a452-4083-81a2-7e01f8cd9b0f",
+      "name": "Loop over leads",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c2f5d6ab-3647-41c6-a6b5-ee904f344271",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "1e9f1543-840f-4cc3-a4ce-1be9f496b19b",
+      "name": "Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Rules: score the lead, guess which service fits, and flag things to check on the call.\n// Edit the tables below to change how leads are scored.\n\nconst BUDGET = { 'under-5k': 5, '5-15k': 15, '15-50k': 25, '50k-plus': 30, unsure: 8 };\nconst TIMELINE = { asap: 20, '1-3m': 18, '3-6m': 10, exploring: 3 };\nconst SIZE = { '1-10': 8, '11-50': 18, '51-200': 22, '200+': 20 };\n\n// Keywords (EN + DE) that hint at what the business really needs\nconst SIGNALS = {\n  automation: ['manual', 'manually', 'copy', 'paste', 'excel', 'spreadsheet', 'invoice', 'data entry', 'onboarding', 'report', 'repetitive', 'every day', 'every week', 'follow up', 'follow-up', 'email', 'schedule', 'shift', 'approval',\n    'manuell', 'rechnung', 'tabelle', 'abtippen', 'eingabe', 'bericht', 'wiederholt', 'jeden tag', 'freigabe', 'schicht'],\n  rag: ['document', 'documents', 'pdf', 'contract', 'manual ', 'policy', 'policies', 'knowledge', 'wiki', 'search', 'find information', 'regulation', 'handbook', 'sop',\n    'dokument', 'vertrag', 'verträge', 'richtlinie', 'wissen', 'suchen', 'handbuch', 'unterlagen', 'akten'],\n  chatbot: ['customer question', 'customers ask', 'support', 'faq', 'chat', 'website visitor', 'ticket', 'inquiries', 'enquiries', 'phone calls', 'same questions', 'whatsapp',\n    'kundenfragen', 'anfragen', 'kundenservice', 'telefon', 'gleichen fragen'],\n  integration: ['crm', 'erp', 'hubspot', 'salesforce', 'sap', 'pipedrive', 'datev', 'shopify', 'api', 'connect', 'sync', 'between tools', 'notion', 'jira',\n    'verbinden', 'schnittstelle', 'abgleich'],\n};\nconst SENSITIVE_INDUSTRY = ['health', 'medical', 'clinic', 'physio', 'therap', 'dental', 'care', 'psych', 'pharma', 'law', 'legal', 'tax', 'finance', 'bank', 'insurance', 'hr', 'recruit',\n  'gesundheit', 'arzt', 'praxis', 'pflege', 'zahn', 'klinik', 'kanzlei', 'recht', 'steuer', 'finanz', 'versicherung', 'personal'];\n\nconst LABEL = { automation: 'Automation workflow', rag: 'RAG (AI on documents)', chatbot: 'Chatbot system', integration: 'MCP / tool integration', unsure: 'Not sure' };\n\nreturn $input.all().map((item) => {\n  const lead = item.json.lead;\n  const text = ` ${[lead.business, lead.pain, lead.want, lead.goal, lead.tools].filter(Boolean).join(' ').toLowerCase()} `;\n\n  // 1. Which needs show up in what they wrote?\n  const hits = {};\n  for (const [cat, words] of Object.entries(SIGNALS)) {\n    hits[cat] = words.filter((w) => text.includes(w));\n  }\n  const ranked = Object.entries(hits).map(([cat, w]) => [cat, w.length]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);\n  const signalled = ranked.map(([c]) => c);\n  const topSignal = signalled[0] ?? null;\n\n  // 2. Asked vs. signalled — this is where our \"what you need\" pitch comes from\n  const asked = lead.wantType;\n  const mismatch = asked !== 'unsure' && topSignal && topSignal !== asked && !signalled.slice(0, 2).includes(asked);\n\n  // 3. Fit score (0–100)\n  let score = (BUDGET[lead.budget] ?? 0) + (TIMELINE[lead.timeline] ?? 0) + (SIZE[lead.size] ?? 0);\n  if ((lead.pain || '').length > 120) score += 8;   // they described the problem properly\n  if (lead.tools) score += 5;                         // we know their stack\n  if (lead.website) score += 4;\n  if (signalled.length) score += 5;\n  score = Math.min(100, score);\n  const tier = score >= 65 ? 'A' : score >= 45 ? 'B' : 'C';\n\n  // 4. Flags to check on the call\n  const flags = [];\n  const industry = (lead.industry || '').toLowerCase();\n  if (SENSITIVE_INDUSTRY.some((w) => industry.includes(w))) flags.push('Sensitive data / regulated industry — plan GDPR, EU hosting, no training on client data.');\n  if (lead.budget === 'under-5k') flags.push('Small budget — propose a narrow pilot or a fixed-price first step.');\n  if (lead.budget === 'unsure') flags.push('Budget unclear — ask for a range on the call.');\n  if (lead.timeline === 'exploring') flags.push('Only exploring — focus the call on education and one quick win.');\n  if (mismatch) flags.push(`They asked for \"${LABEL[asked]}\", but their description points to \"${LABEL[topSignal]}\". Prepare both and explain the difference.`);\n  if (!mismatch && topSignal && asked !== 'unsure' && topSignal !== asked) flags.push(`Asked for \"${LABEL[asked]}\", and their description points even more to \"${LABEL[topSignal]}\" — consider combining both.`);\n  if (asked === 'unsure') flags.push('They are unsure what they need — lead with diagnosis, not a product.');\n  if (!lead.tools) flags.push('Current tools unknown — ask about their stack.');\n  if ((lead.pain || '').length < 40) flags.push('Problem description is thin — ask for a concrete example of the task.');\n\n  const rules = {\n    score, tier,\n    askedFor: LABEL[asked] ?? asked,\n    signalled: signalled.map((c) => LABEL[c]),\n    keywordHits: Object.fromEntries(Object.entries(hits).filter(([, w]) => w.length)),\n    mismatch: Boolean(mismatch),\n    flags,\n  };\n  return { json: { ...item.json, rules } };\n});\n"
+      },
+      "id": "2b9a4dff-dd34-4e6d-8237-ee908db6b28a",
+      "name": "Rules & scoring",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build the prompt for the \"Ollama\" step.\nconst MODEL = 'llama3.1'; // must match the name in: docker exec -it ollama ollama list\n\nconst SYSTEM = `You are a senior AI solutions consultant at a two-founder firm (a strategy consultant and an AI engineer).\nWe sell automation workflows, RAG + MCP integrations and chatbot systems to small and mid-sized businesses.\nOur philosophy: understand the business first, then recommend what it NEEDS — which may differ from what it ASKED for. The client decides; we build.\n\nYou write an INTERNAL preparation document for the founders, not a message to the client.\nRules:\n- Use only the facts in the lead data. When you assume something, mark it \"(assumption)\".\n- Be concrete and practical; prefer the smallest solution that solves the real problem.\n- No invented numbers, prices, or results. Effort is given as rough ranges in person-days.\n- Write in English. Output Markdown with exactly these sections:\n\n## 1. Business snapshot\n3–5 bullets: what they do, who their customers are, team size, tools.\n\n## 2. What they asked for vs. what they need\nA short table with rows: Asked for | Underlying problem | Our recommendation | Why.\n\n## 3. Recommended solution\nName it, explain it in plain language (2–3 sentences a business owner understands), list the components.\n\n## 4. Options\nThree options — Quick win (pilot), Recommended, Full version — each with scope, rough effort (person-days) and main risk.\n\n## 5. Step-by-step implementation plan\nNumbered phases (Discovery, Prototype, Build, Rollout, Support). For each: goal, concrete tasks, deliverable, rough duration.\n\n## 6. Data, security & GDPR\nWhat data is touched, hosting suggestion, what to clarify.\n\n## 7. Questions for the call\n6–10 sharp questions that fill the gaps in the lead data.\n\n## 8. Pitch talking points\n3–5 bullets the consultant can say on the call, in the client's preferred call language (English or German).\n\n## 9. Red flags / reasons not to proceed\nBe honest. Write \"None obvious\" if there are none.`;\n\nreturn $input.all().map((item) => {\n  const { lead, rules } = item.json;\n  const leadForModel = { ...lead };\n  delete leadForModel.email; // the model doesn't need personal contact data\n  delete leadForModel.dbId;\n  delete leadForModel.page;\n\n  const user = `LEAD DATA (from the website form):\n${JSON.stringify(leadForModel, null, 2)}\n\nRULE-BASED PRE-ANALYSIS (our own scoring — use it, but you may disagree):\n${JSON.stringify(rules, null, 2)}\n\nWrite the preparation document now.`;\n\n  return { json: { ...item.json, model: MODEL, systemPrompt: SYSTEM, userPrompt: user } };\n});\n"
+      },
+      "id": "876685a3-9ad3-43e0-a011-1c0e99bf799b",
+      "name": "Build LLM request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "text",
+        "operation": "message",
+        "modelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.model }}"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "={{ $json.userPrompt }}",
+              "role": "user"
+            }
+          ]
+        },
+        "simplify": true,
+        "options": {
+          "system": "={{ $json.systemPrompt }}",
+          "temperature": 0.3,
+          "think": false,
+          "num_ctx": 8192,
+          "num_predict": 2048,
+          "keep_alive": "10m"
+        }
+      },
+      "id": "e7aa742b-996f-45e4-a963-48aeebb72a37",
+      "name": "Ollama",
+      "type": "@n8n/n8n-nodes-langchain.ollama",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        200
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Combine lead data + rules + LLM plan into one Markdown file for the founders to review.\n// Mode: \"Run Once for Each Item\" — so in the loop it always uses the current lead.\n// OUTPUT_DIR must be inside n8n's allowed folder (Docker setup below: /home/node/.n8n-files).\nconst OUTPUT_DIR = '/home/node/.n8n-files'; // = the ./leads folder on your computer (see docker-compose.yml)\n\nconst prep = $('Build LLM request').item.json;  // lead + rules of THIS lead\nconst { lead, rules } = prep;\nconst api = $input.item.json;\nconst plan = String(api.content ?? '').trim() || '_Ollama returned no text — check the \"Ollama\" step._';\n\nconst lines = (o) => Object.entries(o).filter(([, v]) => v !== '' && v != null).map(([k, v]) => `| ${k} | ${String(v).replace(/\\n/g, ' ').replace(/\\|/g, '/')} |`).join('\\n');\n\nconst md = `---\nid: ${lead.id}\nstatus: draft            # draft → reviewed → pitched → won / lost\nreceived: ${lead.receivedAt}\ncompany: \"${(lead.company || '').replace(/\"/g, \"'\")}\"\ncontact: \"${(lead.name || '').replace(/\"/g, \"'\")} <${lead.email}>\"\nscore: ${rules.score}\ntier: ${rules.tier}\ncall_language: ${lead.language}\nreviewed_by:\n---\n\n# ${lead.company} — consultation prep\n\n> **Draft generated automatically.** Read it, correct it, then change \\`status\\` to \\`reviewed\\` before the call.\n\n## At a glance\n\n| | |\n|---|---|\n| Contact | ${lead.name}${lead.role ? `, ${lead.role}` : ''} — ${lead.email} |\n| Company | ${lead.company} · ${lead.industry} · ${lead.size} people · ${lead.country} |\n| Website | ${lead.website || '—'} |\n| Asked for | ${rules.askedFor} |\n| Our rules suggest | ${rules.signalled.join(', ') || '—'} |\n| Budget / timeline | ${lead.budget} / ${lead.timeline} |\n| Fit score | **${rules.score}/100 (Tier ${rules.tier})** |\n\n### Flags from the rules\n${rules.flags.length ? rules.flags.map((f) => `- ${f}`).join('\\n') : '- None'}\n\n---\n\n${plan}\n\n---\n\n## Our edits / notes after review\n\n- \n\n## Raw form answers\n\n| Field | Answer |\n|---|---|\n${lines({ business: lead.business, tools: lead.tools, pain: lead.pain, wantType: lead.wantType, want: lead.want, goal: lead.goal, budget: lead.budget, timeline: lead.timeline, language: lead.language })}\n`;\n\nconst fileName = `${lead.id}.md`;\nreturn {\n  json: { id: lead.id, dbId: lead.dbId, fileName, filePath: `${OUTPUT_DIR}/${fileName}`, score: rules.score, tier: rules.tier },\n  binary: { data: { data: Buffer.from(md, 'utf8').toString('base64'), mimeType: 'text/markdown', fileName, fileExtension: 'md' } },\n};\n"
+      },
+      "id": "38b6a847-cecf-4800-bf40-94c704c66050",
+      "name": "Assemble plan (Markdown)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{ $json.filePath }}",
+        "options": {}
+      },
+      "id": "6c04efa8-4461-409a-a61f-f7c5657255b6",
+      "name": "Save plan to disk",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        2200,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $('Settings').first().json.tableUrl }}?id=eq.{{ $('Assemble plan (Markdown)').item.json.dbId }}",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "={{ JSON.stringify($('Settings').first().json.headers) }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ status: 'processed', processed_at: $now.toISO(), plan_file: $('Assemble plan (Markdown)').item.json.fileName }) }}",
+        "options": {}
+      },
+      "id": "52e36699-1423-4ee1-b9c0-0242332f52b5",
+      "name": "Mark processed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2420,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $('Settings').first().json.tableUrl }}?id=eq.{{ $json.lead.dbId }}",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "={{ JSON.stringify($('Settings').first().json.headers) }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ status: 'invalid', processed_at: $now.toISO(), notes: $json.errors.join(', ') }) }}",
+        "options": {}
+      },
+      "id": "9b1ec727-cb76-4252-83fb-4df0a9be01d5",
+      "name": "Mark invalid",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Supabase form requests → prep plans\nRun whenever n8n is up (**Run now**, or enable the schedule).\n1. Fetch rows with status `new` from Supabase\n2. For each lead: rules & scoring → LLM plan → save Markdown in `leads/`\n3. Mark the row `processed` (or `invalid`)\n\n**First:** fill in SUPABASE_URL + SECRET_KEY in **Settings**.\nOllama model: **Build LLM request** · Ollama address: the Ollama credential.\nIf the LLM fails, the row stays `new` and is retried next run.",
+        "height": 300,
+        "width": 520
+      },
+      "id": "2d3d9976-2378-49eb-a8c0-0d79eb398c6c",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -120
+      ]
+    }
+  ],
+  "connections": {
+    "Run now": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 2 hours (optional)": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Fetch new requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch new requests": {
+      "main": [
+        [
+          {
+            "node": "Prepare leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare leads": {
+      "main": [
+        [
+          {
+            "node": "Loop over leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop over leads": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid?": {
+      "main": [
+        [
+          {
+            "node": "Rules & scoring",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark invalid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rules & scoring": {
+      "main": [
+        [
+          {
+            "node": "Build LLM request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build LLM request": {
+      "main": [
+        [
+          {
+            "node": "Ollama",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama": {
+      "main": [
+        [
+          {
+            "node": "Assemble plan (Markdown)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assemble plan (Markdown)": {
+      "main": [
+        [
+          {
+            "node": "Save plan to disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save plan to disk": {
+      "main": [
+        [
+          {
+            "node": "Mark processed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark processed": {
+      "main": [
+        [
+          {
+            "node": "Loop over leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark invalid": {
+      "main": [
+        [
+          {
+            "node": "Loop over leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

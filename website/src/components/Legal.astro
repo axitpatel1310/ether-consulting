@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import { t, prefix, type Lang } from '../i18n';
+
+interface Props { lang: Lang; kind: 'imprint' | 'privacy' }
+const { lang, kind } = Astro.props;
+const d = t(lang);
+const title = kind === 'imprint' ? d.legal.imprintTitle : d.legal.privacyTitle;
+---
+<Base lang={lang} title={title}>
+  <section class="container section legal">
+    <h1 class="h2">{title}</h1>
+    <!-- TODO: add the legally required content before launch -->
+    <p class="muted">{d.legal.placeholder}</p>
+    <p><a href={prefix(lang) + '/'}>{d.legal.back}</a></p>
+  </section>
+</Base>
+
+<style>
+  .legal { max-width: 760px; }
+</style>

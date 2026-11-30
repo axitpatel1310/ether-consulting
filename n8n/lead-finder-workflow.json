@@ -1,0 +1,373 @@
+{
+  "name": "Lead finder (Google Maps → research → drafts)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "99609a34-f28d-409d-87c7-abba55cda7a6",
+      "name": "Run now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ── WHAT TO SEARCH ── change this before each run.\nreturn [{\n  json: {\n    niche: 'Steuerberater',   // what kind of business, as you'd type it into Google Maps\n    location: 'Berlin',       // city or region\n    maxResults: 20,           // 1–60 per run (Google returns max 60 per search)\n    language: 'de',           // 'de' or 'en' — language of the drafted messages\n  },\n}];\n"
+      },
+      "id": "b7a135ec-54cf-4139-95fe-442ba987ac1c",
+      "name": "What to search",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ── SETTINGS ── fill in once.\nconst SETTINGS = {\n  googleApiKey: 'PASTE-YOUR-GOOGLE-PLACES-API-KEY',\n  supabaseUrl: 'https://YOUR-PROJECT.supabase.co',\n  supabaseSecretKey: 'PASTE-YOUR-SUPABASE-SECRET-KEY',\n\n  // Ollama model — must match the name in: docker exec -it ollama ollama list\n  // (the Ollama address is set once in the Ollama credential inside n8n)\n  model: 'llama3.1',\n\n  // Who you are — used in the drafted messages\n  senderName: 'Axit Patel',\n  companyName: 'Ether Consulting',\n  bookingLink: 'https://cal.com/your-handle/30min',\n  outputDir: '/home/node/.n8n-files', // run reports go here (= n8n/leads on your computer)\n};\n\nfor (const [k, v] of Object.entries(SETTINGS)) {\n  if (typeof v === 'string' && (v.startsWith('PASTE') || v.includes('YOUR-PROJECT'))) throw new Error(`Fill in \"${k}\" in the Settings step first.`);\n}\nconst search = $('What to search').first().json;\nconst headers = { apikey: SETTINGS.supabaseSecretKey, 'Content-Type': 'application/json' };\nif (SETTINGS.supabaseSecretKey.startsWith('eyJ')) headers.Authorization = `Bearer ${SETTINGS.supabaseSecretKey}`;\n\nreturn [{ json: { ...SETTINGS, search, supabaseHeaders: headers, prospectsUrl: `${SETTINGS.supabaseUrl.replace(/\\/$/, '')}/rest/v1/prospects` } }];\n"
+      },
+      "id": "ceccf9ee-3de6-4623-b2e3-e789958ef0f9",
+      "name": "Settings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Search Google Maps (Places API \"Text Search\") and return one item per business.\nconst s = $input.first().json;\nconst { niche, location, language } = s.search;\nconst max = Math.max(1, Math.min(Number(s.search.maxResults) || 20, 60));\nconst FIELDS = ['places.id', 'places.displayName', 'places.formattedAddress', 'places.websiteUri', 'places.nationalPhoneNumber',\n  'places.internationalPhoneNumber', 'places.googleMapsUri', 'places.rating', 'places.userRatingCount', 'places.primaryTypeDisplayName',\n  'places.types', 'places.businessStatus', 'nextPageToken'].join(',');\nconst ENDPOINT = s.placesEndpoint || 'https://places.googleapis.com/v1/places:searchText';\n\nconst places = [];\nlet pageToken;\ndo {\n  let res;\n  try {\n    res = await this.helpers.httpRequest({\n      method: 'POST', url: ENDPOINT, json: true, timeout: 20000,\n      headers: { 'X-Goog-Api-Key': s.googleApiKey, 'X-Goog-FieldMask': FIELDS },\n      body: { textQuery: `${niche} in ${location}`, languageCode: language, pageSize: 20, ...(pageToken ? { pageToken } : {}) },\n    });\n  } catch (e) {\n    const msg = e.response?.body?.error?.message || e.description || e.message;\n    throw new Error(`Google Places search failed: ${msg} — check googleApiKey and that \"Places API (New)\" is enabled.`);\n  }\n  places.push(...(res.places || []));\n  pageToken = res.nextPageToken;\n  if (pageToken) await new Promise((r) => setTimeout(r, 1500)); // Google needs a moment before the next page is ready\n} while (pageToken && places.length < max);\n\nreturn places\n  .filter((p) => p.businessStatus !== 'CLOSED_PERMANENTLY')\n  .slice(0, max)\n  .map((p) => ({\n    json: {\n      place_id: p.id,\n      name: p.displayName?.text || 'Unknown',\n      address: p.formattedAddress || null,\n      website: p.websiteUri || null,\n      phone: p.internationalPhoneNumber || p.nationalPhoneNumber || null,\n      maps_url: p.googleMapsUri || null,\n      rating: p.rating ?? null,\n      review_count: p.userRatingCount ?? null,\n      categories: [p.primaryTypeDisplayName?.text, ...(p.types || [])].filter(Boolean).slice(0, 6),\n    },\n  }));\n"
+      },
+      "id": "ccd91e5a-4fa5-4bcc-918c-bce73b5071f2",
+      "name": "Search Google Maps",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Drop businesses already saved in Supabase (from earlier runs), so you never research a company twice.\nconst s = $('Settings').first().json;\nconst found = $input.all().map((i) => i.json);\nif (!found.length) return [];\n\nconst ids = found.map((p) => `\"${p.place_id.replace(/\"/g, '')}\"`).join(',');\nlet known = [];\ntry {\n  known = await this.helpers.httpRequest({\n    method: 'GET', json: true, timeout: 20000,\n    url: `${s.prospectsUrl}?select=place_id&place_id=in.(${encodeURIComponent(ids)})`,\n    headers: s.supabaseHeaders,\n  });\n} catch (e) {\n  const body = e.response?.body; const msg = body?.message || e.message;\n  throw new Error(`Supabase check failed: ${msg} — did you run supabase/prospects.sql and paste the SECRET key in Settings?`);\n}\nconst knownIds = new Set(known.map((r) => r.place_id));\nconst fresh = found.filter((p) => !knownIds.has(p.place_id));\nconsole.log(`Google found ${found.length}, already known ${knownIds.size}, new ${fresh.length}`);\nreturn fresh.map((p) => ({ json: p }));\n"
+      },
+      "id": "c9a29779-2b18-47ed-b21a-ebb5a130dbfb",
+      "name": "Skip known companies",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "60428035-1dbf-4e6c-9297-e54bad2c8ed3",
+      "name": "Loop over companies",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1100,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Read the company's website: homepage + up to 3 useful subpages (Impressum, contact, about, services).\n// Mode: \"Run Once for Each Item\".\nconst p = $input.item.json;\nconst MAX_CHARS = 9000;\nconst SUBPAGE = /(impressum|imprint|kontakt|contact|about|ueber-uns|uber-uns|über-uns|team|leistungen|services|angebot)/i;\n\nconst toText = (html) => String(html)\n  .replace(/<(script|style|noscript|svg|iframe)[\\s\\S]*?<\\/\\1>/gi, ' ')\n  .replace(/<br\\s*\\/?>|<\\/(p|div|li|h\\d|tr)>/gi, '\\n')\n  .replace(/<[^>]+>/g, ' ')\n  .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '\"').replace(/&#39;/g, \"'\").replace(/&auml;/g, 'ä').replace(/&ouml;/g, 'ö').replace(/&uuml;/g, 'ü').replace(/&szlig;/g, 'ß')\n  .replace(/[ \\t]+/g, ' ').replace(/\\n\\s*\\n+/g, '\\n').trim();\n\n// (n8n's Code sandbox has no URL class, so links are resolved by hand)\nconst originOf = (u) => (String(u).match(/^(https?:\\/\\/[^/?#]+)/i) || [])[1] || '';\nconst hostOf = (u) => originOf(u).replace(/^https?:\\/\\//i, '').toLowerCase().replace(/^www\\./, '');\nconst resolve = (href, base) => {\n  href = href.trim();\n  if (/^(mailto|tel|javascript|data):/i.test(href)) return null;\n  if (/^https?:\\/\\//i.test(href)) return href;\n  if (href.startsWith('//')) return (base.match(/^https?:/i) || ['https:'])[0] + href;\n  if (href.startsWith('/')) return originOf(base) + href;\n  return base.replace(/[?#].*$/, '').replace(/[^/]*$/, '') + href;\n};\n\nconst get = async (url) => {\n  try {\n    const r = await this.helpers.httpRequest({\n      url, timeout: 15000, returnFullResponse: true, encoding: 'text',\n      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; research-bot; one-time visit)', 'Accept-Language': 'de,en;q=0.8' },\n    });\n    return r.statusCode < 400 ? String(r.body) : null;\n  } catch { return null; }\n};\n\nconst research = { website_ok: false, pages_read: [], emails: [], website_text: '' };\nif (p.website) {\n  const home = await get(p.website);\n  if (home) {\n    research.website_ok = true;\n    research.pages_read.push(p.website);\n    const base = p.website;\n    const links = [...home.matchAll(/<a\\b[^>]*href=[\"']([^\"'#]+)[\"'][^>]*>([\\s\\S]*?)<\\/a>/gi)]\n      .map(([, href, label]) => { const url = resolve(href, base); return url ? { url, label: toText(label) } : null; })\n      .filter((l) => l && hostOf(l.url) === hostOf(base) && l.url.replace(/\\/$/, '') !== base.replace(/\\/$/, '') && (SUBPAGE.test(l.url) || SUBPAGE.test(l.label)));\n    const sub = [...new Map(links.map((l) => [l.url.replace(/\\/$/, ''), l])).values()]\n      .sort((a, b) => (/impressum|imprint/i.test(b.url + b.label) ? 1 : 0) - (/impressum|imprint/i.test(a.url + a.label) ? 1 : 0))\n      .slice(0, 3);\n    let html = home;\n    const parts = [`[HOMEPAGE]\\n${toText(home)}`];\n    for (const l of sub) {\n      const h = await get(l.url);\n      if (h) { html += h; research.pages_read.push(l.url); parts.push(`[${(l.label || l.url).slice(0, 40)}]\\n${toText(h)}`); }\n    }\n    const title = (home.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i) || [])[1];\n    const desc = (home.match(/<meta[^>]+name=[\"']description[\"'][^>]+content=[\"']([^\"']*)/i) || [])[1];\n    research.website_text = [title && `TITLE: ${toText(title)}`, desc && `DESCRIPTION: ${desc}`, ...parts].filter(Boolean).join('\\n\\n').slice(0, MAX_CHARS);\n    const emails = [...html.matchAll(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi)].map((m) => m[0].toLowerCase())\n      .filter((e) => !/\\.(png|jpe?g|gif|svg|webp)$/.test(e) && !/(example\\.com|sentry|wixpress|domain\\.)/.test(e));\n    research.emails = [...new Set(emails)].slice(0, 5);\n  }\n}\nreturn { json: { ...p, ...research } };\n"
+      },
+      "id": "b1c596ad-cefc-4f0b-8f69-07cfd6e33093",
+      "name": "Read website",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Build the prompt for the \"Ollama\" step: research the company and draft a first message. Mode: \"Run Once for Each Item\".\nconst p = $input.item.json;\nconst s = $('Settings').first().json;\nconst lang = s.search.language === 'de' ? 'German (formal \"Sie\")' : 'English';\n\nconst SYSTEM = `You research potential clients for ${s.companyName}, a small AI consultancy (a strategy consultant with 9 years of consulting experience and an AI engineer).\nWe build: automation workflows, RAG (AI that answers from a company's own documents), MCP/tool integrations, and chatbot systems.\nOur approach: understand the business first, then recommend what it actually needs. First step is always a free 30-minute diagnosis call.\n\nAnalyse the PROSPECT below using ONLY the given data. Never invent facts, numbers, names or clients. If something is unknown, say so or use null.\nReturn ONLY a JSON object with exactly these keys:\n{\n  \"summary\": \"2 sentences: what the business does and for whom\",\n  \"contact_name\": \"person's name if clearly stated (e.g. owner/Geschäftsführer in the Impressum), else null\",\n  \"contact_role\": \"their role, else null\",\n  \"pain_points\": [\"2-4 likely time-consuming tasks, each grounded in something on their website\"],\n  \"recommended_service\": \"automation | rag | chatbot | integration | none\",\n  \"fit_score\": 0-100,\n  \"fit_reason\": \"1-2 sentences why this score\",\n  \"personal_hook\": \"one specific, true observation from their website to open with\",\n  \"email_subject\": \"short, specific, no clickbait\",\n  \"email_body\": \"max 110 words\",\n  \"linkedin_note\": \"max 280 characters\",\n  \"call_opener\": \"1-2 sentences to open a phone call\"\n}\n\nScoring guide: 70-100 = clear repetitive/document/customer-question work we can automate and a business big enough to pay;\n40-69 = possible fit, unclear; 0-39 = poor fit (very small, no website, or nothing we can help with).\n\nWriting rules for email_body, linkedin_note and call_opener:\n- Language: ${lang}. Address the contact by name if known, otherwise a neutral greeting.\n- Start with the personal_hook, then ONE concrete idea of how AI could save them time, then offer a free 30-minute diagnosis: ${s.bookingLink}\n- Friendly, peer-to-peer, no hype words (\"revolutionary\", \"game-changer\"), no fake familiarity, no claims about results we cannot prove.\n- Sign as ${s.senderName}, ${s.companyName}.\n- In the email, end with one short line saying they can simply reply \"no\" and we won't contact them again.`;\n\nconst prospect = {\n  name: p.name, address: p.address, website: p.website, rating: p.rating, review_count: p.review_count,\n  categories: p.categories, website_found: p.website_ok, emails_on_website: p.emails,\n  website_text: p.website_ok ? p.website_text : '(no website or it could not be read)',\n};\n\nreturn {\n  json: {\n    ...p,\n    model: s.model,\n    systemPrompt: SYSTEM,\n    userPrompt: `PROSPECT:\\n${JSON.stringify(prospect, null, 2)}`,\n  },\n};\n"
+      },
+      "id": "4d9cf359-dd18-4b21-9527-f1f1ca3601a2",
+      "name": "Build LLM request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "text",
+        "operation": "message",
+        "modelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.model }}"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "={{ $json.userPrompt }}",
+              "role": "user"
+            }
+          ]
+        },
+        "simplify": true,
+        "options": {
+          "system": "={{ $json.systemPrompt }}",
+          "temperature": 0.4,
+          "think": false,
+          "num_ctx": 8192,
+          "num_predict": 2048,
+          "keep_alive": "10m"
+        }
+      },
+      "id": "440dfda2-9aa6-4a9b-95bb-9556a49a7bb3",
+      "name": "Ollama",
+      "type": "@n8n/n8n-nodes-langchain.ollama",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        400
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Turn the LLM answer into a clean database row. Mode: \"Run Once for Each Item\".\nconst p = $('Build LLM request').item.json;  // this company's data (before the Ollama step)\nconst s = $('Settings').first().json;\nconst raw = String($input.item.json.content ?? ''); // answer from the Ollama step\n\nlet a = {};\ntry { a = JSON.parse(raw); } catch {\n  const m = raw.match(/\\{[\\s\\S]*\\}/);           // model wrapped the JSON in text → take the {...} part\n  try { a = m ? JSON.parse(m[0]) : {}; } catch { a = {}; }\n}\nconst str = (v, n = 2000) => (typeof v === 'string' && v.trim() && v.trim().toLowerCase() !== 'null' ? v.trim().slice(0, n) : null);\nconst arr = (v) => (Array.isArray(v) ? v.map((x) => str(String(x), 300)).filter(Boolean).slice(0, 6) : []);\nconst SERVICES = ['automation', 'rag', 'chatbot', 'integration', 'none'];\n\nlet score = Number.isFinite(Number(a.fit_score)) ? Math.round(Number(a.fit_score)) : null;\nif (score != null) score = Math.max(0, Math.min(100, score));\nif (score != null && !p.website_ok) score = Math.min(score, 40);   // can't judge well without a website\nconst llmOk = Object.keys(a).length > 0;\n\nreturn {\n  json: {\n    place_id: p.place_id, name: p.name, address: p.address, website: p.website, phone: p.phone, maps_url: p.maps_url,\n    rating: p.rating, review_count: p.review_count, categories: p.categories,\n    search_niche: s.search.niche, search_location: s.search.location, language: s.search.language === 'de' ? 'de' : 'en',\n    website_ok: p.website_ok, emails: p.emails,\n    contact_name: str(a.contact_name, 200), contact_role: str(a.contact_role, 200),\n    summary: str(a.summary), pain_points: arr(a.pain_points),\n    recommended_service: SERVICES.includes(a.recommended_service) ? a.recommended_service : null,\n    fit_score: score, fit_reason: str(a.fit_reason),\n    personal_hook: str(a.personal_hook, 500),\n    email_subject: str(a.email_subject, 200), email_body: str(a.email_body, 3000),\n    linkedin_note: str(a.linkedin_note, 300), call_opener: str(a.call_opener, 500),\n    status: 'new',\n    notes: llmOk ? null : 'LLM answer could not be read — research again or fill in by hand.',\n  },\n};\n"
+      },
+      "id": "a49be685-190b-459a-aa39-9e5fbb530a94",
+      "name": "Parse & score",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.prospectsUrl }}?on_conflict=place_id",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "={{ JSON.stringify({ ...$('Settings').first().json.supabaseHeaders, Prefer: 'resolution=merge-duplicates,return=representation' }) }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "59a82fce-73b3-4a7b-85e2-34daac4ebc2d",
+      "name": "Save to Supabase",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2200,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One Markdown report per run, best leads first — open it, pick who to contact.\nconst s = $('Settings').first().json;\nconst rows = $input.all().map((i) => i.json).flat().filter((r) => r && r.place_id)\n  .sort((a, b) => (b.fit_score ?? -1) - (a.fit_score ?? -1));\nconst { niche, location } = s.search;\nconst date = new Date().toISOString().slice(0, 10);\nconst slug = `${niche}-${location}`.toLowerCase().normalize('NFKD').replace(/[^\\w]+/g, '-').replace(/^-|-$/g, '').slice(0, 50);\nconst SERVICE = { automation: 'Automation', rag: 'RAG (documents)', chatbot: 'Chatbot', integration: 'MCP / integration', none: '—' };\nconst cell = (v) => String(v ?? '—').replace(/\\|/g, '/').replace(/\\n/g, ' ');\n\nconst lead = (r, i) => `## ${i + 1}. ${r.name} — ${r.fit_score ?? '?'}/100\n\n| | |\n|---|---|\n| Website | ${r.website || '—'} |\n| Phone | ${r.phone || '—'} |\n| Email(s) found | ${r.emails?.length ? r.emails.join(', ') : '—'} |\n| Contact | ${r.contact_name ? `${r.contact_name}${r.contact_role ? ` (${r.contact_role})` : ''}` : '—'} |\n| Google | ${r.rating ?? '—'} ★ (${r.review_count ?? 0} reviews) · [Maps](${r.maps_url || '#'}) |\n| Best fit | ${SERVICE[r.recommended_service] || '—'} |\n\n**What they do:** ${r.summary || '—'}\n\n**Why this score:** ${r.fit_reason || '—'}\n\n**Likely pain points:**\n${(r.pain_points || []).map((x) => `- ${x}`).join('\\n') || '- —'}\n\n**Opening hook:** ${r.personal_hook || '—'}\n\n<details><summary>Draft email</summary>\n\n**Subject:** ${r.email_subject || '—'}\n\n${r.email_body || '—'}\n\n</details>\n\n<details><summary>LinkedIn note & call opener</summary>\n\n**LinkedIn:** ${r.linkedin_note || '—'}\n\n**Call:** ${r.call_opener || '—'}\n\n</details>\n${r.notes ? `\\n> ⚠️ ${r.notes}\\n` : ''}`;\n\nconst md = `# Lead finder — ${niche} in ${location} (${date})\n\n${rows.length} new companies researched. **All text is AI-drafted: check every fact before you send anything.**\nUpdate each lead's \\`status\\` in Supabase → Table Editor → prospects (reviewed → contacted → replied → meeting).\n\n| # | Company | Score | Best fit | Contact | Email found |\n|---|---|---|---|---|---|\n${rows.map((r, i) => `| ${i + 1} | ${cell(r.name)} | ${r.fit_score ?? '?'} | ${SERVICE[r.recommended_service] || '—'} | ${cell(r.contact_name)} | ${r.emails?.length ? '✔' : '—'} |`).join('\\n')}\n\n---\n\n${rows.map(lead).join('\\n---\\n\\n')}\n`;\nconst fileName = `prospects_${date}_${slug}.md`;\nreturn [{\n  json: { fileName, filePath: `${s.outputDir}/${fileName}`, count: rows.length },\n  binary: { data: { data: Buffer.from(md, 'utf8').toString('base64'), mimeType: 'text/markdown', fileName, fileExtension: 'md' } },\n}];\n"
+      },
+      "id": "c8ce72f6-76ed-4e93-82b5-65548ad62365",
+      "name": "Run report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{ $json.filePath }}",
+        "options": {}
+      },
+      "id": "6817e822-384c-4935-83c7-4b4673c72fe9",
+      "name": "Save report",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Lead finder\n1. Set niche, place, number in **What to search** → **Execute workflow**\n2. Google Maps → skip companies found before → read each website (Impressum, contact, about)\n3. Ollama: summary, pain points, fit score, best service, personal drafts\n4. Saved in Supabase **prospects** + report `prospects_<date>_<search>.md` in n8n/leads\n\n**Review every draft before sending.** You send them yourself.\nFirst time: fill in **Settings**.",
+        "height": 300,
+        "width": 560
+      },
+      "id": "facd6a3e-758d-4e1b-8f45-9ae0cf913c72",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -160
+      ]
+    }
+  ],
+  "connections": {
+    "Run now": {
+      "main": [
+        [
+          {
+            "node": "What to search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "What to search": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Search Google Maps",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Google Maps": {
+      "main": [
+        [
+          {
+            "node": "Skip known companies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip known companies": {
+      "main": [
+        [
+          {
+            "node": "Loop over companies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop over companies": {
+      "main": [
+        [
+          {
+            "node": "Run report",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read website",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read website": {
+      "main": [
+        [
+          {
+            "node": "Build LLM request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build LLM request": {
+      "main": [
+        [
+          {
+            "node": "Ollama",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama": {
+      "main": [
+        [
+          {
+            "node": "Parse & score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse & score": {
+      "main": [
+        [
+          {
+            "node": "Save to Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to Supabase": {
+      "main": [
+        [
+          {
+            "node": "Loop over companies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run report": {
+      "main": [
+        [
+          {
+            "node": "Save report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

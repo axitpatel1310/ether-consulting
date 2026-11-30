@@ -1,0 +1,37 @@
+---
+import { t, prefix, localePath, type Lang } from '../i18n';
+import { site } from '../config';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+const home = prefix(lang) + '/';
+const path = Astro.url.pathname;
+---
+<header class="container header">
+  <a href={home} class="logo"><img src="/logo.png" alt={site.brand} width="155" height="36" /></a>
+  <nav aria-label="Main" class="nav">
+    <a href={`${home}#process`}>{d.nav.process}</a>
+    <a href={`${home}#services`}>{d.nav.services}</a>
+    <a href={`${home}#work`}>{d.nav.work}</a>
+    <a href={`${home}#team`}>{d.nav.team}</a>
+    <div class="lang" role="group" aria-label={d.nav.language}>
+      <a href={localePath(path, 'en')} hreflang="en" lang="en" aria-current={lang === 'en' ? 'true' : undefined}>EN</a>
+      <a href={localePath(path, 'de')} hreflang="de" lang="de" aria-current={lang === 'de' ? 'true' : undefined}>DE</a>
+    </div>
+    <a href={`${prefix(lang)}/consultation`} class="btn btn-ink btn-sm">{d.nav.cta}</a>
+  </nav>
+</header>
+
+<style>
+  .header { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; padding-block: 24px; }
+  .logo { display: inline-flex; align-items: center; min-height: 44px; }
+  .logo img { height: 36px; width: auto; display: block; }
+  .nav { display: flex; flex-wrap: wrap; gap: 26px; align-items: center; font-size: 15px; font-weight: 600; }
+  .nav > a:not(.btn) { text-decoration: none; background-image: linear-gradient(var(--lime), var(--lime)); background-size: 0 40%; background-position: 0 85%; background-repeat: no-repeat; transition: background-size .2s; }
+  .nav > a:not(.btn):hover { background-size: 100% 40%; }
+  .lang { display: flex; background: #fff; border-radius: 999px; padding: 4px; font-family: var(--mono); font-size: 13px; }
+  .lang a { color: var(--ink-2); text-decoration: none; padding: 8px 12px; border-radius: 999px; min-height: 36px; }
+  .lang a[aria-current='true'] { background: var(--ink); color: var(--lime); }
+  @media (max-width: 760px) { .nav > a:not(.btn) { display: none; } }
+</style>

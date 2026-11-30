@@ -1,0 +1,44 @@
+---
+import { t, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const d = t(Astro.props.lang);
+const tones = ['var(--blue)', 'var(--coral)', 'var(--pink)'];
+---
+<section id="work" class="container section work">
+  <p class="eyebrow">{d.work.eyebrow}</p>
+  <h2 class="h2">{d.work.title}</h2>
+  <div class="grid">
+    {d.work.items.map((w, i) => (
+      <article class="project">
+        <!-- Replace with <img src="/work/....png" alt="..."> or a short <video> -->
+        <div class="preview" style={`background: ${tones[i % 3]}`}>
+          <span class="mono placeholder">{d.work.previewLabel}</span>
+        </div>
+        <div class="meta">
+          <span class="pill mono">{w.kind}</span>
+          <span class="pill mono ghost">{w.tag}</span>
+        </div>
+        <h3>{w.t}</h3>
+        <p class="muted">{w.d}</p>
+        <a href={w.href} class="more">{d.work.link}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .work { padding-top: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px; }
+  .project { display: flex; flex-direction: column; gap: 12px; }
+  .preview { aspect-ratio: 16 / 10; border-radius: var(--radius); display: grid; place-items: center; transition: transform .25s ease; }
+  .project:hover .preview { transform: rotate(-1.5deg) scale(1.02); }
+  .placeholder { font-size: 13px; background: rgba(255,255,255,.88); color: var(--ink); padding: 6px 12px; border-radius: 999px; }
+  .meta { display: flex; gap: 8px; margin-top: 8px; }
+  .pill { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; background: var(--ink); color: var(--lime); padding: 5px 12px; border-radius: 999px; }
+  .ghost { background: #fff; color: var(--ink); }
+  h3 { margin: 4px 0 0; font-size: 28px; font-weight: 800; letter-spacing: -0.03em; }
+  p { margin: 0; }
+  .more { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; text-decoration: none; align-self: flex-start; padding: 8px 0; background-image: linear-gradient(var(--lime), var(--lime)); background-size: 100% 35%; background-position: 0 80%; background-repeat: no-repeat; }
+</style>

@@ -1,0 +1,26 @@
+---
+import { t, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const d = t(Astro.props.lang);
+const words = d.capabilities.items;
+const row = [...words, ...words, ...words, ...words];
+---
+<div class="band" aria-hidden="true">
+  <div class="track">
+    {[0, 1].map(() => (
+      <div class="group">
+        {row.map((w) => (
+          <span class="item">{w}<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg></span>
+        ))}
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .band { background: var(--lime); transform: rotate(-1.5deg); margin: 0 -2vw; overflow: hidden; padding: 18px 0; }
+  .track { display: flex; width: max-content; animation: scroll 40s linear infinite; }
+  .group { display: flex; }
+  .item { display: inline-flex; align-items: center; gap: 28px; padding-right: 28px; font-weight: 800; font-size: clamp(22px, 2.6vw, 34px); letter-spacing: -0.03em; white-space: nowrap; }
+  @keyframes scroll { to { transform: translateX(-50%); } }
+</style>

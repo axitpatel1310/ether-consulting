@@ -1,0 +1,43 @@
+---
+import { t, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const d = t(Astro.props.lang);
+const styles = ['coral', 'blue', 'pink'];
+---
+<section id="services" class="container section">
+  <h2 class="h2">{d.services.title}</h2>
+  <div class="grid">
+    {d.services.items.map((s, i) => (
+      <article class:list={['item', styles[i % 3]]}>
+        <div class="mono tag">{s.tag}</div>
+        <h3>{s.t}</h3>
+        <p>{s.d}</p>
+      </article>
+    ))}
+  </div>
+  <div class="caps">
+    <span class="mono caps-label">{d.capabilities.label}</span>
+    <ul class="caps-list">
+      {d.capabilities.items.map((c, i) => <li class:list={['cap', `c${i % 5}`]}>{c}</li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+  .item { padding: 36px; border-radius: var(--radius); min-height: 300px; display: flex; flex-direction: column; justify-content: flex-end; transition: transform .2s ease; }
+  .item:hover { transform: translateY(-6px) rotate(-1deg); }
+  .coral { background: var(--coral); color: var(--ink); }
+  .blue { background: var(--blue); color: #fff; }
+  .pink { background: var(--pink); color: var(--ink); }
+  .tag { align-self: flex-start; margin-bottom: auto; font-size: 13px; background: rgba(255,255,255,.85); color: var(--ink); padding: 6px 12px; border-radius: 999px; }
+  h3 { margin: 24px 0 8px; font-size: clamp(26px, 2.6vw, 32px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+  p { margin: 0; font-size: 16px; }
+  .caps { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .caps-label { font-size: 14px; color: var(--ink-2); }
+  .caps-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  .cap { font-weight: 800; font-size: 16px; padding: 10px 18px; border-radius: 999px; background: #fff; }
+  .c0 { background: var(--lime); }
+  .c2 { background: var(--pink); }
+  .c4 { background: var(--ink); color: var(--lime); }
+</style>

@@ -1,0 +1,22 @@
+# Local n8n for the consultation workflow.
+# Start:  docker compose up -d      → open http://localhost:5678
+# Plans are saved to the ./leads folder next to this file.
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      - GENERIC_TIMEZONE=Europe/Berlin
+      - TZ=Europe/Berlin
+      - N8N_DIAGNOSTICS_ENABLED=false
+      - N8N_RESTRICT_FILE_ACCESS_TO=/home/node/.n8n-files
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./leads:/home/node/.n8n-files
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # lets n8n reach Ollama running on your computer
+
+volumes:
+  n8n_data:

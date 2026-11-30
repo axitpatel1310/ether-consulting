@@ -1,0 +1,23 @@
+---
+import { t, prefix, type Lang } from '../i18n';
+import { site } from '../config';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+const p = prefix(lang);
+---
+<footer class="container footer">
+  <span>© {site.year} {site.brand} · {d.footer.location}</span>
+  <nav aria-label="Legal" class="links">
+    <a href={`${p}/imprint`}>{d.footer.imprint}</a>
+    <a href={`${p}/privacy`}>{d.footer.privacy}</a>
+    <a href={`mailto:${site.email}`}>{site.email}</a>
+  </nav>
+</footer>
+
+<style>
+  .footer { display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; padding-block: 24px 40px; font-size: 14px; color: var(--ink-2); }
+  .links { display: flex; flex-wrap: wrap; gap: 20px; }
+  .links a { color: var(--ink-2); }
+  .links a:hover { color: var(--ink); background: var(--lime); }
+</style>
