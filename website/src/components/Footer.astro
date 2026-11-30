@@ -9,6 +9,7 @@ const p = prefix(lang);
 <footer class="container footer">
   <span>© {site.year} {site.brand} · {d.footer.location}</span>
   <nav aria-label="Legal" class="links">
+    <a href={`${p}/about`}>{d.footer.about}</a>
     <a href={`${p}/imprint`}>{d.footer.imprint}</a>
     <a href={`${p}/privacy`}>{d.footer.privacy}</a>
     <a href={`mailto:${site.email}`}>{site.email}</a>

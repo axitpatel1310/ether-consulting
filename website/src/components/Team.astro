@@ -1,7 +1,8 @@
 ---
 import { t, type Lang } from '../i18n';
-interface Props { lang: Lang }
+interface Props { lang: Lang; showTimezones?: boolean }
 const d = t(Astro.props.lang);
+const showTimezones = Astro.props.showTimezones ?? true;
 const blobs = ['var(--lime)', 'var(--pink)'];
 ---
 <section id="team" class="container section team">
@@ -21,7 +22,7 @@ const blobs = ['var(--lime)', 'var(--pink)'];
       </article>
     ))}
   </div>
-  <p class="tz"><span class="hl">{d.team.timezones}</span></p>
+  {showTimezones && <p class="tz"><span class="hl">{d.team.timezones}</span></p>}
 </section>
 
 <style>

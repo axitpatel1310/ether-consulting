@@ -15,6 +15,7 @@ const path = Astro.url.pathname;
     <a href={`${home}#services`}>{d.nav.services}</a>
     <a href={`${home}#work`}>{d.nav.work}</a>
     <a href={`${home}#team`}>{d.nav.team}</a>
+    <a href={`${prefix(lang)}/about`}>{d.nav.about}</a>
     <div class="lang" role="group" aria-label={d.nav.language}>
       <a href={localePath(path, 'en')} hreflang="en" lang="en" aria-current={lang === 'en' ? 'true' : undefined}>EN</a>
       <a href={localePath(path, 'de')} hreflang="de" lang="de" aria-current={lang === 'de' ? 'true' : undefined}>DE</a>
