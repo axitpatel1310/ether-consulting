@@ -1,0 +1,40 @@
+---
+import { t, type Lang } from '../i18n';
+import { site } from '../config';
+interface Props { lang: Lang }
+const d = t(Astro.props.lang);
+const L = d.learn;
+---
+<section id="learn" class="container section learn">
+  <p class="eyebrow">{L.eyebrow}</p>
+  <h2 class="h2">{L.title}</h2>
+  <p class="intro muted">{L.intro}</p>
+  <div class="grid">
+    <a class="card blog" href={site.social.substack} target="_blank" rel="noopener">
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4h12a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2z"/><path d="M18 8h2v10a2 2 0 0 1-2 2M8 8h6M8 12h6M8 16h4"/></svg>
+      <h3>{L.substack.name}</h3>
+      <p>{L.substack.text}</p>
+      <span class="go">{L.substack.cta} ↗</span>
+    </a>
+    <a class="card insta" href={site.social.instagram} target="_blank" rel="noopener">
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+      <h3>{L.instagram.name}</h3>
+      <p>{L.instagram.text}</p>
+      <span class="go">{L.instagram.cta} ↗</span>
+    </a>
+  </div>
+</section>
+
+<style>
+  .learn { padding-bottom: calc(var(--section) * 0.7); }
+  .learn .h2 { margin-bottom: 12px; }
+  .intro { margin: 0 0 36px; font-size: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+  .card { display: flex; flex-direction: column; gap: 10px; padding: 36px; border-radius: var(--radius); text-decoration: none; color: var(--ink); transition: transform .2s ease; }
+  .card:hover { transform: translateY(-6px) rotate(-1deg); }
+  .blog { background: var(--blue); color: #fff; }
+  .insta { background: var(--pink); }
+  h3 { margin: 12px 0 0; font-size: clamp(26px, 2.6vw, 32px); font-weight: 800; letter-spacing: -0.03em; }
+  p { margin: 0; font-size: 17px; }
+  .go { margin-top: 14px; align-self: flex-start; font-weight: 800; background: var(--ink); color: var(--lime); padding: 12px 20px; border-radius: 999px; }
+</style>

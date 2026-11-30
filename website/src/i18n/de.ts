@@ -172,6 +172,13 @@ export const de: Dict = {
     ctaText: 'Ein kostenloses 30-Minuten-Gespräch. Wir hören zuerst zu – und sagen Ihnen dann ehrlich, wo KI passt.',
     ctaButton: 'Kostenloses Beratungsgespräch buchen',
   },
+  learn: {
+    eyebrow: '// lernen sie mit uns',
+    title: 'KI lernen – mit uns',
+    intro: 'Wir teilen, was wir lernen – in einfachen Worten, wie alles, was wir tun.',
+    substack: { name: 'Blog auf Substack', text: 'Lesen Sie unsere Blogartikel, um KI zu verstehen und zu lernen.', cta: 'Zum Blog' },
+    instagram: { name: 'Instagram', text: 'Folgen Sie uns und lernen Sie jeden Tag etwas Neues.', cta: 'Folgen' },
+  },
   footer: { location: 'Berlin & Kanada', about: 'Über uns', imprint: 'Impressum', privacy: 'Datenschutz' },
   legal: {
     imprintTitle: 'Impressum',

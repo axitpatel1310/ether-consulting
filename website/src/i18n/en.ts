@@ -170,6 +170,13 @@ export const en = {
     ctaText: 'A free 30-minute call. We listen first — then tell you honestly where AI fits.',
     ctaButton: 'Book your free consultation',
   },
+  learn: {
+    eyebrow: '// learn with us',
+    title: 'Learn AI with us',
+    intro: 'We share what we learn — in plain words, like everything we do.',
+    substack: { name: 'Blog on Substack', text: 'Read our blogs to understand and learn AI.', cta: 'Read the blog' },
+    instagram: { name: 'Instagram', text: 'Follow us to learn something new every day.', cta: 'Follow us' },
+  },
   footer: { location: 'Berlin & Canada', about: 'About us', imprint: 'Imprint', privacy: 'Privacy' },
   legal: {
     imprintTitle: 'Imprint',

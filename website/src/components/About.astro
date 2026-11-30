@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Team from './Team.astro';
+import Learn from './Learn.astro';
 import { t, prefix, type Lang } from '../i18n';
 
 interface Props { lang: Lang }
@@ -49,6 +50,8 @@ const tones = ['coral', 'blue', 'pink', 'lime'];
       <p>{a.where}</p>
     </div>
   </section>
+
+  <Learn lang={lang} />
 
   <section class="container cta">
     <h2>{a.ctaTitle}</h2>
