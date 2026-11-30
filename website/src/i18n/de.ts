@@ -41,10 +41,18 @@ export const de: Dict = {
   },
   services: {
     title: 'Was wir entwickeln',
+    prev: 'Zurück',
+    next: 'Weiter',
+    region: 'Unsere Leistungen',
     items: [
-      { tag: 'automation/', t: 'Automatisierte Workflows', d: 'Wiederkehrende Aufgaben automatisieren – Rechnungen, Onboarding, Dateneingabe, Reports.' },
-      { tag: 'rag+mcp/', t: 'RAG + MCP', d: 'KI, die Ihre Dokumente kennt und sich mit CRM, E-Mail und Ihren Tools verbindet.' },
-      { tag: 'chatbots/', t: 'Chatbot-Systeme', d: 'Antworten für Kunden und Mitarbeitende, rund um die Uhr – auf Ihrer Website oder intern.' },
+      { tag: 'automation/', t: 'KI-Automatisierung', d: 'Wiederkehrende Arbeit an Software übergeben – Rechnungen, Onboarding, Dateneingabe, Reports – läuft jeden Tag von selbst.' },
+      { tag: 'agents/', t: 'KI-Agenten', d: 'Assistenten, die nicht nur antworten, sondern handeln: Sie recherchieren, pflegen Ihre Systeme und erledigen mehrstufige Aufgaben für Team oder Kunden.' },
+      { tag: 'rag/', t: 'RAG & Wissenssysteme', d: 'KI, die aus Ihren eigenen Dokumenten, Handbüchern und Richtlinien antwortet – mit Quellenangabe, damit Ihr Team ihr vertrauen kann.' },
+      { tag: 'mcp/', t: 'MCP-Integrationen', d: 'KI sicher mit Ihren bestehenden Tools verbinden – CRM, E-Mail, Kalender, Datenbanken –, damit sie mit echten Daten arbeitet.' },
+      { tag: 'private/', t: 'Private KI', d: 'KI auf Ihren eigenen Servern oder in der EU. Ihre Daten bleiben unter Ihrer Kontrolle und trainieren nie fremde Modelle.' },
+      { tag: 'custom/', t: 'KI-Individualentwicklung', d: 'Wenn nichts von der Stange passt, entwickeln wir KI-Tools genau passend zu den Abläufen Ihres Unternehmens.' },
+      { tag: 'data/', t: 'Data Intelligence', d: 'Aus verstreuten Tabellen und Systemen werden klare Dashboards, Prognosen und Antworten, mit denen Sie arbeiten können.' },
+      { tag: 'vision/', t: 'Computer Vision', d: 'Software, die sieht: Dokumente und Belege lesen, Qualität prüfen, Bestände zählen oder Abläufe per Bild und Video überwachen.' },
     ],
   },
   work: {

@@ -39,10 +39,18 @@ export const en = {
   },
   services: {
     title: 'What we build',
+    prev: 'Previous',
+    next: 'Next',
+    region: 'Our services',
     items: [
-      { tag: 'automation/', t: 'Automation workflows', d: 'Hand repetitive tasks to software — invoices, onboarding, data entry, reports.' },
-      { tag: 'rag+mcp/', t: 'RAG + MCP', d: 'AI that knows your documents and connects to your CRM, email and tools.' },
-      { tag: 'chatbots/', t: 'Chatbot systems', d: 'Answers for customers and staff, 24/7 — on your site or inside your company.' },
+      { tag: 'automation/', t: 'AI Automation', d: 'Hand repetitive work to software — invoices, onboarding, data entry, reports — running on its own, every day.' },
+      { tag: 'agents/', t: 'AI Agents', d: 'Assistants that don’t just answer but act: they look things up, update your systems and finish multi-step tasks for your team or customers.' },
+      { tag: 'rag/', t: 'RAG & Knowledge Systems', d: 'AI that answers from your own documents, manuals and policies — and shows the source, so your team can trust it.' },
+      { tag: 'mcp/', t: 'MCP Integrations', d: 'Connect AI safely to the tools you already use — CRM, email, calendars, databases — so it works with your real data.' },
+      { tag: 'private/', t: 'Private AI', d: 'AI that runs on your own servers or in the EU. Your data stays under your control and never trains someone else’s model.' },
+      { tag: 'custom/', t: 'Custom AI Development', d: 'When nothing off the shelf fits, we design and build AI tools around exactly how your business works.' },
+      { tag: 'data/', t: 'Data Intelligence', d: 'Turn scattered spreadsheets and systems into clear dashboards, forecasts and answers you can act on.' },
+      { tag: 'vision/', t: 'Computer Vision', d: 'Let software see: read documents and receipts, check quality, count stock or monitor processes from images and video.' },
     ],
   },
   work: {

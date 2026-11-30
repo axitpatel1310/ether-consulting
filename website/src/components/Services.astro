@@ -2,42 +2,111 @@
 import { t, type Lang } from '../i18n';
 interface Props { lang: Lang }
 const d = t(Astro.props.lang);
-const styles = ['coral', 'blue', 'pink'];
+const S = d.services;
+const tones = ['coral', 'blue', 'pink', 'lime', 'ink', 'coral', 'blue', 'pink'];
 ---
-<section id="services" class="container section">
-  <h2 class="h2">{d.services.title}</h2>
-  <div class="grid">
-    {d.services.items.map((s, i) => (
-      <article class:list={['item', styles[i % 3]]}>
-        <div class="mono tag">{s.tag}</div>
+<section id="services" class="section services">
+  <div class="container head">
+    <h2 class="h2">{S.title}</h2>
+    <div class="nav">
+      <button type="button" class="arrow prev" aria-label={S.prev} disabled>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      </button>
+      <button type="button" class="arrow next" aria-label={S.next}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="track" role="region" aria-label={S.region} tabindex="0">
+    {S.items.map((s, i) => (
+      <article class:list={['card', tones[i % tones.length]]}>
+        <div class="top">
+          <span class="num">{String(i + 1).padStart(2, '0')}</span>
+          <span class="mono tag">{s.tag}</span>
+        </div>
         <h3>{s.t}</h3>
         <p>{s.d}</p>
       </article>
     ))}
   </div>
-  <div class="caps">
-    <span class="mono caps-label">{d.capabilities.label}</span>
-    <ul class="caps-list">
-      {d.capabilities.items.map((c, i) => <li class:list={['cap', `c${i % 5}`]}>{c}</li>)}
-    </ul>
+
+  <div class="container">
+    <div class="caps">
+      <span class="mono caps-label">{d.capabilities.label}</span>
+      <ul class="caps-list">
+        {d.capabilities.items.map((c, i) => <li class:list={['cap', `c${i % 5}`]}>{c}</li>)}
+      </ul>
+    </div>
   </div>
 </section>
 
+<script>
+  document.querySelectorAll<HTMLElement>('#services').forEach((root) => {
+    const track = root.querySelector('.track') as HTMLElement;
+    const prev = root.querySelector('.prev') as HTMLButtonElement;
+    const next = root.querySelector('.next') as HTMLButtonElement;
+    const step = () => {
+      const card = track.querySelector('.card') as HTMLElement | null;
+      return card ? card.offsetWidth + 20 : track.clientWidth * 0.8;
+    };
+    const update = () => {
+      prev.disabled = track.scrollLeft < 8;
+      next.disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 8;
+    };
+    prev.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
+    next.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); next.click(); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); prev.click(); }
+    });
+    track.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  });
+</script>
+
 <style>
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
-  .item { padding: 36px; border-radius: var(--radius); min-height: 300px; display: flex; flex-direction: column; justify-content: flex-end; transition: transform .2s ease; }
-  .item:hover { transform: translateY(-6px) rotate(-1deg); }
+  .head { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; margin-bottom: 40px; }
+  .head .h2 { margin: 0; }
+  .nav { display: flex; gap: 10px; }
+  .arrow { width: 52px; height: 52px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; background: var(--ink); color: var(--lime); transition: transform .15s ease, opacity .15s ease; }
+  .arrow:hover:not(:disabled) { transform: translateY(-2px); }
+  .arrow:disabled { opacity: .25; cursor: default; }
+
+  /* the track lines up with the page content on the left and runs to the screen edge on the right */
+  .track {
+    --edge: max(var(--pad), calc((100vw - var(--max)) / 2 + var(--pad)));
+    display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+    padding: 8px var(--edge) 28px; scroll-padding-inline: var(--edge);
+    scrollbar-width: thin; scrollbar-color: var(--ink) transparent;
+  }
+  .track:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
+  .card {
+    flex: 0 0 clamp(270px, 30vw, 360px); min-height: 330px; scroll-snap-align: start;
+    padding: 32px; border-radius: var(--radius); display: flex; flex-direction: column; gap: 12px;
+    transition: transform .2s ease;
+  }
+  .card:hover { transform: translateY(-6px) rotate(-1deg); }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: auto; }
+  .num { font-weight: 800; font-size: 44px; line-height: 1; letter-spacing: -0.04em; }
+  .tag { font-size: 13px; background: rgba(255,255,255,.88); color: var(--ink); padding: 6px 12px; border-radius: 999px; }
+  h3 { margin: 28px 0 0; font-size: clamp(24px, 2.4vw, 30px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+  p { margin: 0; font-size: 16px; line-height: 1.5; }
   .coral { background: var(--coral); color: var(--ink); }
   .blue { background: var(--blue); color: #fff; }
   .pink { background: var(--pink); color: var(--ink); }
-  .tag { align-self: flex-start; margin-bottom: auto; font-size: 13px; background: rgba(255,255,255,.85); color: var(--ink); padding: 6px 12px; border-radius: 999px; }
-  h3 { margin: 24px 0 8px; font-size: clamp(26px, 2.6vw, 32px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
-  p { margin: 0; font-size: 16px; }
-  .caps { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .lime { background: var(--lime); color: var(--ink); }
+  .ink { background: var(--ink); color: var(--bg); }
+  .ink .num { color: var(--lime); }
+
+  .caps { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
   .caps-label { font-size: 14px; color: var(--ink-2); }
   .caps-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
   .cap { font-weight: 800; font-size: 16px; padding: 10px 18px; border-radius: 999px; background: #fff; }
   .c0 { background: var(--lime); }
   .c2 { background: var(--pink); }
   .c4 { background: var(--ink); color: var(--lime); }
+
+  @media (prefers-reduced-motion: reduce) { .track { scroll-behavior: auto; } }
 </style>
