@@ -199,6 +199,97 @@ export const en = {
     privacyTitle: 'Privacy policy',
     placeholder: 'Content to be added before launch.',
     back: '← Back to home',
+    privacy: {
+      "updated": "Last updated: December 2026",
+      "controllerH": "1. Who is responsible",
+      "controllerP": "The controller for data processing on this website under the EU General Data Protection Regulation (GDPR) is:",
+      "sections": [
+        {
+          "h": "2. Your information stays confidential",
+          "p": [
+            "Everything you share with us – your business details, your ideas and projects, our analysis and recommendations, and the conversations we have with you – is treated as confidential.",
+            "We will not share, publish or use any of it (for example as a case study, reference or example) unless you have given us your explicit permission first.",
+            "Only the two founders have access to it. The only exceptions are the technical service providers listed below, which process data on our behalf solely so this website works, and cases where we are legally required to disclose information."
+          ]
+        },
+        {
+          "h": "3. Hosting and server log files",
+          "p": [
+            "This website is served by a hosting provider. When you visit it, the server automatically records technical data your browser sends: IP address, date and time, the page requested, referrer, browser and operating system.",
+            "This is needed to deliver the website securely and to detect misuse (Art. 6(1)(f) GDPR, legitimate interest). The logs are deleted by the provider after a short period and are not combined with other data."
+          ]
+        },
+        {
+          "h": "4. Consultation form",
+          "p": [
+            "When you request a free consultation, we process the details you enter: name, email, company, website, role, country, industry, company size, your challenges, goals, tools you use, what you would like help with, budget, timeline and preferred language.",
+            "We use this only to reply to you and to prepare your consultation. The legal basis is steps taken at your request before entering into a contract (Art. 6(1)(b) GDPR).",
+            "Your request is stored in a database run by Supabase Inc. To notify us of a new request, a copy is sent by email through the FormSubmit service to our inbox (Google Gmail)."
+          ]
+        },
+        {
+          "h": "5. How we prepare your call",
+          "p": [
+            "To prepare your consultation, we use an internal tool that runs on our own computer with a locally hosted AI model. Your information is not sent to external AI providers such as OpenAI for this.",
+            "There is no automated decision-making within the meaning of Art. 22 GDPR: every recommendation is reviewed and decided on by one of us."
+          ]
+        },
+        {
+          "h": "6. Booking a call (Cal.com)",
+          "p": [
+            "After you submit the form, a booking calendar from Cal.com, Inc. is shown so you can pick a time. It is only loaded at that point. Cal.com processes your name, email, chosen time and any notes, as well as technical data such as your IP address.",
+            "The legal basis is Art. 6(1)(b) GDPR. Cal.com's own privacy policy applies to its service."
+          ]
+        },
+        {
+          "h": "7. Contacting us by email",
+          "p": [
+            "If you write to us, we process your email address and the content of your message to answer you (Art. 6(1)(b) or (f) GDPR). Our mailbox is provided by Google (Gmail)."
+          ]
+        },
+        {
+          "h": "8. No tracking, self-hosted fonts",
+          "p": [
+            "We do not use analytics, advertising or tracking cookies. Our fonts are stored on our own server, so no connection to Google Fonts or other font providers is made.",
+            "Links to Substack and Instagram are plain links. No data is sent to these platforms until you click them; after that, their own privacy policies apply."
+          ]
+        },
+        {
+          "h": "9. Finding potential clients",
+          "p": [
+            "To find businesses that may benefit from our services, we collect publicly available business information, such as company name, website, address and published business contact details.",
+            "This is based on our legitimate interest in business development (Art. 6(1)(f) GDPR). You can object at any time by emailing us, and we will delete your data."
+          ]
+        },
+        {
+          "h": "10. Transfers outside the EU",
+          "p": [
+            "Some of the providers named above (Supabase, FormSubmit, Cal.com, Google) are based in the USA or may process data there. Where this happens, transfers rely on an EU adequacy decision (EU-U.S. Data Privacy Framework) where the provider is certified, or on the EU Commission's standard contractual clauses (Art. 46 GDPR)."
+          ]
+        },
+        {
+          "h": "11. How long we keep data",
+          "p": [
+            "We keep consultation requests for as long as needed to handle them. If no project follows, we delete them at the latest 12 months after our last contact.",
+            "If we work together, we keep data for as long as the contract requires and for the retention periods required by law (for example up to 10 years for invoices under German commercial and tax law)."
+          ]
+        },
+        {
+          "h": "12. Your rights",
+          "p": [
+            "You have the right to access (Art. 15), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18) and data portability (Art. 20) of your personal data. Where processing is based on consent, you can withdraw it at any time with effect for the future.",
+            "Right to object (Art. 21 GDPR): where we process data based on legitimate interest, you can object at any time on grounds relating to your particular situation, and you can always object to direct marketing.",
+            "To use any of these rights, simply email us. You also have the right to lodge a complaint with a data protection supervisory authority, in particular in the EU member state where you live or work."
+          ]
+        },
+        {
+          "h": "13. Changes",
+          "p": [
+            "We update this policy when our services or the law change. The current version is always available on this page."
+          ]
+        }
+      ]
+    },
     imprint: {
       intro: 'Information pursuant to § 5 DDG (German Digital Services Act)',
       provider: 'Service provider',

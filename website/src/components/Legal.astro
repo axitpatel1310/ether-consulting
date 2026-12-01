@@ -7,6 +7,7 @@ interface Props { lang: Lang; kind: 'imprint' | 'privacy' }
 const { lang, kind } = Astro.props;
 const d = t(lang);
 const im = d.legal.imprint;
+const pv = d.legal.privacy;
 const title = kind === 'imprint' ? d.legal.imprintTitle : d.legal.privacyTitle;
 ---
 <Base lang={lang} title={title}>
@@ -36,10 +37,24 @@ const title = kind === 'imprint' ? d.legal.imprintTitle : d.legal.privacyTitle;
         <p>{site.contentResponsible}<br />{im.sameAddress}</p>
       </div>
     ) : (
-      <>
-        <!-- TODO: add the privacy policy before launch -->
-        <p class="muted">{d.legal.placeholder}</p>
-      </>
+      <div class="imprint">
+        <p class="muted">{pv.updated}</p>
+
+        <h2>{pv.controllerH}</h2>
+        <p>{pv.controllerP}</p>
+        <p class="addr">
+          {site.brand}<br />
+          {site.address.map((line) => <>{line}<br /></>)}
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+        </p>
+
+        {pv.sections.map((s) => (
+          <>
+            <h2>{s.h}</h2>
+            {s.p.map((para) => <p class="para">{para}</p>)}
+          </>
+        ))}
+      </div>
     )}
 
     <p class="back"><a href={prefix(lang) + '/'}>{d.legal.back}</a></p>
@@ -50,5 +65,6 @@ const title = kind === 'imprint' ? d.legal.imprintTitle : d.legal.privacyTitle;
   .legal { max-width: 760px; }
   .imprint h2 { font-size: 1.15rem; margin: 1.6rem 0 0.4rem; }
   .imprint p { margin: 0; line-height: 1.6; }
+  .imprint .para + .para, .imprint .addr { margin-top: 0.7rem; }
   .back { margin-top: 2.4rem; }
 </style>

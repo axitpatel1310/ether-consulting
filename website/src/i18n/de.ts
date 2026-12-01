@@ -201,6 +201,97 @@ export const de: Dict = {
     privacyTitle: 'Datenschutzerklärung',
     placeholder: 'Inhalt wird vor dem Launch ergänzt.',
     back: '← Zurück zur Startseite',
+    privacy: {
+      "updated": "Stand: Dezember 2026",
+      "controllerH": "1. Verantwortlicher",
+      "controllerP": "Verantwortlich für die Datenverarbeitung auf dieser Website im Sinne der Datenschutz-Grundverordnung (DSGVO) ist:",
+      "sections": [
+        {
+          "h": "2. Ihre Informationen bleiben vertraulich",
+          "p": [
+            "Alles, was Sie uns mitteilen – Angaben zu Ihrem Unternehmen, Ihre Ideen und Projekte, unsere Analysen und Empfehlungen sowie unsere Gespräche mit Ihnen – behandeln wir vertraulich.",
+            "Wir geben nichts davon weiter, veröffentlichen es nicht und nutzen es nicht (zum Beispiel als Fallstudie, Referenz oder Beispiel), ohne dass Sie uns vorher ausdrücklich Ihre Erlaubnis gegeben haben.",
+            "Zugriff haben nur die beiden Gründer. Ausnahmen sind nur die unten genannten technischen Dienstleister, die Daten ausschließlich in unserem Auftrag für den Betrieb dieser Website verarbeiten, sowie gesetzliche Offenlegungspflichten."
+          ]
+        },
+        {
+          "h": "3. Hosting und Server-Logfiles",
+          "p": [
+            "Diese Website wird von einem Hosting-Anbieter bereitgestellt. Bei Ihrem Besuch speichert der Server automatisch technische Daten, die Ihr Browser übermittelt: IP-Adresse, Datum und Uhrzeit, aufgerufene Seite, Referrer, Browser und Betriebssystem.",
+            "Das ist für die sichere Auslieferung der Website und zur Erkennung von Missbrauch erforderlich (Art. 6 Abs. 1 lit. f DSGVO, berechtigtes Interesse). Die Logs werden vom Anbieter nach kurzer Zeit gelöscht und nicht mit anderen Daten zusammengeführt."
+          ]
+        },
+        {
+          "h": "4. Formular für das Erstgespräch",
+          "p": [
+            "Wenn Sie ein kostenloses Erstgespräch anfragen, verarbeiten wir Ihre Angaben: Name, E-Mail, Unternehmen, Website, Position, Land, Branche, Unternehmensgröße, Ihre Herausforderungen, Ziele, genutzte Tools, gewünschte Unterstützung, Budget, Zeitrahmen und bevorzugte Sprache.",
+            "Wir nutzen diese Daten nur, um Ihnen zu antworten und das Gespräch vorzubereiten. Rechtsgrundlage ist die Durchführung vorvertraglicher Maßnahmen auf Ihre Anfrage (Art. 6 Abs. 1 lit. b DSGVO).",
+            "Ihre Anfrage wird in einer Datenbank der Supabase Inc. gespeichert. Damit wir von neuen Anfragen erfahren, wird eine Kopie per E-Mail über den Dienst FormSubmit an unser Postfach (Google Gmail) gesendet."
+          ]
+        },
+        {
+          "h": "5. Wie wir Ihr Gespräch vorbereiten",
+          "p": [
+            "Zur Vorbereitung nutzen wir ein internes Werkzeug, das auf unserem eigenen Rechner mit einem lokal betriebenen KI-Modell läuft. Ihre Angaben werden dafür nicht an externe KI-Anbieter wie OpenAI übermittelt.",
+            "Eine automatisierte Entscheidung im Sinne von Art. 22 DSGVO findet nicht statt: Jede Empfehlung wird von einem von uns geprüft und entschieden."
+          ]
+        },
+        {
+          "h": "6. Terminbuchung (Cal.com)",
+          "p": [
+            "Nach dem Absenden des Formulars wird ein Buchungskalender der Cal.com, Inc. angezeigt, damit Sie einen Termin wählen können. Er wird erst zu diesem Zeitpunkt geladen. Cal.com verarbeitet Ihren Namen, Ihre E-Mail, den gewählten Termin und eventuelle Notizen sowie technische Daten wie Ihre IP-Adresse.",
+            "Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO. Für den Dienst gilt die Datenschutzerklärung von Cal.com."
+          ]
+        },
+        {
+          "h": "7. Kontakt per E-Mail",
+          "p": [
+            "Wenn Sie uns schreiben, verarbeiten wir Ihre E-Mail-Adresse und den Inhalt Ihrer Nachricht, um Ihnen zu antworten (Art. 6 Abs. 1 lit. b oder f DSGVO). Unser Postfach wird von Google (Gmail) bereitgestellt."
+          ]
+        },
+        {
+          "h": "8. Kein Tracking, lokal eingebundene Schriften",
+          "p": [
+            "Wir verwenden keine Analyse-, Werbe- oder Tracking-Cookies. Unsere Schriftarten liegen auf unserem eigenen Server, es wird also keine Verbindung zu Google Fonts oder anderen Anbietern aufgebaut.",
+            "Links zu Substack und Instagram sind einfache Links. Erst wenn Sie darauf klicken, werden Daten an diese Plattformen übertragen; dann gelten deren Datenschutzerklärungen."
+          ]
+        },
+        {
+          "h": "9. Suche nach potenziellen Kunden",
+          "p": [
+            "Um Unternehmen zu finden, die von unseren Leistungen profitieren könnten, erheben wir öffentlich zugängliche Unternehmensdaten wie Firmenname, Website, Anschrift und veröffentlichte geschäftliche Kontaktdaten.",
+            "Rechtsgrundlage ist unser berechtigtes Interesse an der Geschäftsentwicklung (Art. 6 Abs. 1 lit. f DSGVO). Sie können jederzeit per E-Mail widersprechen; wir löschen Ihre Daten dann."
+          ]
+        },
+        {
+          "h": "10. Übermittlung in Drittländer",
+          "p": [
+            "Einige der genannten Anbieter (Supabase, FormSubmit, Cal.com, Google) haben ihren Sitz in den USA oder verarbeiten Daten dort. In diesem Fall erfolgt die Übermittlung auf Grundlage eines Angemessenheitsbeschlusses der EU (EU-U.S. Data Privacy Framework), sofern der Anbieter zertifiziert ist, oder auf Grundlage der Standardvertragsklauseln der EU-Kommission (Art. 46 DSGVO)."
+          ]
+        },
+        {
+          "h": "11. Speicherdauer",
+          "p": [
+            "Anfragen speichern wir, solange sie für die Bearbeitung nötig sind. Kommt kein Projekt zustande, löschen wir sie spätestens 12 Monate nach dem letzten Kontakt.",
+            "Arbeiten wir zusammen, speichern wir Daten für die Dauer des Vertrags und gemäß den gesetzlichen Aufbewahrungsfristen (zum Beispiel bis zu 10 Jahre für Rechnungen nach Handels- und Steuerrecht)."
+          ]
+        },
+        {
+          "h": "12. Ihre Rechte",
+          "p": [
+            "Sie haben das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20). Eine erteilte Einwilligung können Sie jederzeit mit Wirkung für die Zukunft widerrufen.",
+            "Widerspruchsrecht (Art. 21 DSGVO): Verarbeiten wir Daten auf Grundlage eines berechtigten Interesses, können Sie aus Gründen, die sich aus Ihrer besonderen Situation ergeben, jederzeit widersprechen. Gegen Direktwerbung können Sie immer widersprechen.",
+            "Schreiben Sie uns dazu einfach eine E-Mail. Außerdem haben Sie das Recht, sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren, insbesondere in dem EU-Mitgliedstaat, in dem Sie leben oder arbeiten."
+          ]
+        },
+        {
+          "h": "13. Änderungen",
+          "p": [
+            "Wir passen diese Erklärung an, wenn sich unsere Leistungen oder die Rechtslage ändern. Die aktuelle Fassung finden Sie immer auf dieser Seite."
+          ]
+        }
+      ]
+    },
     imprint: {
       intro: 'Angaben gemäß § 5 DDG',
       provider: 'Anbieter',
