@@ -85,7 +85,7 @@ export const en = {
     title: 'A consultant and an engineer on every project.',
     people: [
       {
-        role: 'Co-founder · Strategy · Canada',
+        role: 'Founder · Strategy · Canada',
         name: 'Bhargav Patel',
         bio: '9 years of consulting experience in MNC. Leads discovery and the recommendation — understanding how your business really works.',
         photo: '/team/bhargav.jpg',

@@ -87,7 +87,7 @@ export const de: Dict = {
     title: 'In jedem Projekt: ein Berater und ein Engineer.',
     people: [
       {
-        role: 'Mitgründer · Strategie · Kanada',
+        role: 'Gründer · Strategie · Kanada',
         name: 'Bhargav Patel',
         bio: '9 Jahre Beratungserfahrung in einem internationalen Konzern. Leitet Analyse und Empfehlung – und versteht, wie Ihr Unternehmen wirklich funktioniert.',
         photo: '/team/bhargav.jpg',
