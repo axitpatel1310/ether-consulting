@@ -195,7 +195,7 @@ export const de: Dict = {
     substack: { name: 'Blog auf Substack', text: 'Lesen Sie unsere Blogartikel, um KI zu verstehen und zu lernen.', cta: 'Zum Blog' },
     instagram: { name: 'Instagram', text: 'Folgen Sie uns und lernen Sie jeden Tag etwas Neues.', cta: 'Folgen' },
   },
-  footer: { location: 'Berlin & Kanada', about: 'Über uns', imprint: 'Impressum', privacy: 'Datenschutz' },
+  footer: { location: 'Deutschland & Kanada', about: 'Über uns', imprint: 'Impressum', privacy: 'Datenschutz' },
   legal: {
     imprintTitle: 'Impressum',
     privacyTitle: 'Datenschutzerklärung',

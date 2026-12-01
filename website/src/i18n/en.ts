@@ -193,7 +193,7 @@ export const en = {
     substack: { name: 'Blog on Substack', text: 'Read our blogs to understand and learn AI.', cta: 'Read the blog' },
     instagram: { name: 'Instagram', text: 'Follow us to learn something new every day.', cta: 'Follow us' },
   },
-  footer: { location: 'Berlin & Canada', about: 'About us', imprint: 'Imprint', privacy: 'Privacy' },
+  footer: { location: 'Germany & Canada', about: 'About us', imprint: 'Imprint', privacy: 'Privacy' },
   legal: {
     imprintTitle: 'Imprint',
     privacyTitle: 'Privacy policy',
