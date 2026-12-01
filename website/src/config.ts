@@ -6,7 +6,7 @@ export const site = {
   email: 'talktoether@gmail.com',
   // Social links — replace with your real profile addresses
   social: {
-    substack: 'https://YOUR-NAME.substack.com',
+    substack: 'https://substack.com/@ethereducation?utm_source=share&utm_medium=android&r=2to7z4',
     instagram: 'https://www.instagram.com/ether.consulting?fqnt=MWoyZHBxNHg2NjJsaw==',
   },
   // Who gets an email for every form submission (first = main address, others in CC)
