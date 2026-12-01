@@ -1,21 +1,54 @@
 ---
 import Base from '../layouts/Base.astro';
 import { t, prefix, type Lang } from '../i18n';
+import { site } from '../config';
 
 interface Props { lang: Lang; kind: 'imprint' | 'privacy' }
 const { lang, kind } = Astro.props;
 const d = t(lang);
+const im = d.legal.imprint;
 const title = kind === 'imprint' ? d.legal.imprintTitle : d.legal.privacyTitle;
 ---
 <Base lang={lang} title={title}>
   <section class="container section legal">
     <h1 class="h2">{title}</h1>
-    <!-- TODO: add the legally required content before launch -->
-    <p class="muted">{d.legal.placeholder}</p>
-    <p><a href={prefix(lang) + '/'}>{d.legal.back}</a></p>
+
+    {kind === 'imprint' ? (
+      <div class="imprint">
+        <p class="muted">{im.intro}</p>
+
+        <h2>{im.provider}</h2>
+        <p>
+          {site.brand}<br />
+          {site.address.map((line) => <>{line}<br /></>)}
+        </p>
+
+        <h2>{im.representedBy}</h2>
+        <p>{site.representatives.join(', ')}</p>
+
+        <h2>{im.contact}</h2>
+        <p>
+          {im.email}: <a href={`mailto:${site.email}`}>{site.email}</a><br />
+          {im.form}: <a href={`${prefix(lang)}/consultation`}>{im.formLabel}</a>
+        </p>
+
+        <h2>{im.responsible}</h2>
+        <p>{site.contentResponsible}<br />{im.sameAddress}</p>
+      </div>
+    ) : (
+      <>
+        <!-- TODO: add the privacy policy before launch -->
+        <p class="muted">{d.legal.placeholder}</p>
+      </>
+    )}
+
+    <p class="back"><a href={prefix(lang) + '/'}>{d.legal.back}</a></p>
   </section>
 </Base>
 
 <style>
   .legal { max-width: 760px; }
+  .imprint h2 { font-size: 1.15rem; margin: 1.6rem 0 0.4rem; }
+  .imprint p { margin: 0; line-height: 1.6; }
+  .back { margin-top: 2.4rem; }
 </style>

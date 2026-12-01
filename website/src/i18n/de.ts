@@ -201,5 +201,16 @@ export const de: Dict = {
     privacyTitle: 'Datenschutzerklärung',
     placeholder: 'Inhalt wird vor dem Launch ergänzt.',
     back: '← Zurück zur Startseite',
+    imprint: {
+      intro: 'Angaben gemäß § 5 DDG',
+      provider: 'Anbieter',
+      representedBy: 'Vertreten durch',
+      contact: 'Kontakt',
+      email: 'E-Mail',
+      form: 'Kontaktformular',
+      formLabel: 'Kostenloses Erstgespräch buchen',
+      responsible: 'Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV',
+      sameAddress: 'Anschrift wie oben',
+    },
   },
 };

@@ -199,6 +199,17 @@ export const en = {
     privacyTitle: 'Privacy policy',
     placeholder: 'Content to be added before launch.',
     back: '← Back to home',
+    imprint: {
+      intro: 'Information pursuant to § 5 DDG (German Digital Services Act)',
+      provider: 'Service provider',
+      representedBy: 'Represented by',
+      contact: 'Contact',
+      email: 'Email',
+      form: 'Contact form',
+      formLabel: 'Book a free consultation',
+      responsible: 'Responsible for content pursuant to § 18 (2) MStV',
+      sameAddress: 'Address as above',
+    },
   },
 };
 

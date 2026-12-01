@@ -4,6 +4,12 @@ export const site = {
   // Cal.com event for the free call: the part after cal.com/ (e.g. 'axit-patel/30min')
   calLink: 'your-handle/30min',
   email: 'talktoether@gmail.com',
+  // Postal address shown in the Imprint (Impressum)
+  address: ['838 Cornerstone St NE', 'Calgary, AB T3N 2J4', 'Canada'],
+  // People who represent the business (Imprint)
+  representatives: ['Bhargav Patel', 'Axit Patel'],
+  // Person responsible for content under § 18 (2) MStV (Imprint)
+  contentResponsible: 'Bhargav Patel',
   // Social links — replace with your real profile addresses
   social: {
     substack: 'https://substack.com/@ethereducation?utm_source=share&utm_medium=android&r=2to7z4',
